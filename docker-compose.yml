@@ -1,0 +1,66 @@
+version: '3.9'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: monitorweb-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: monitorweb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - monitorweb-net
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: MonitorWeb.Api/Dockerfile
+    container_name: monitorweb-api
+    restart: unless-stopped
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ASPNETCORE_URLS=http://+:80
+      - ConnectionStrings__DefaultConnection=Host=postgres;Port=5432;Database=monitorweb;Username=postgres;Password=postgres123
+      - Jwt__Secret=CHANGE_THIS_SECRET_KEY_TO_SOMETHING_VERY_LONG_AND_SECURE_AT_LEAST_32_CHARS
+      - Jwt__Issuer=MonitorWebApi
+      - Jwt__Audience=MonitorWebClient
+    ports:
+      - "5100:80"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - api_logs:/app/logs
+    networks:
+      - monitorweb-net
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: monitorweb-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - api
+    networks:
+      - monitorweb-net
+
+volumes:
+  postgres_data:
+  api_logs:
+
+networks:
+  monitorweb-net:
+    driver: bridge

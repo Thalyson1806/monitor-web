@@ -1,0 +1,27 @@
+version: '3.9'
+
+# Development override - only starts PostgreSQL
+# Run API and frontend separately for hot reload
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: monitorweb-postgres-dev
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: monitorweb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres123
+    volumes:
+      - postgres_dev_data:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    networks:
+      - monitorweb-dev-net
+
+volumes:
+  postgres_dev_data:
+
+networks:
+  monitorweb-dev-net:
+    driver: bridge
