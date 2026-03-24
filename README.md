@@ -12,6 +12,14 @@
 
 ---
 
+## Screenshots
+
+![Dashboard](docs/screenshots/Dashboard.png)
+
+![Métricas](docs/screenshots/metricas.png)
+
+---
+
 ## Sobre o projeto
 
 MonitorWeb é uma solução de monitoramento full-stack, self-hosted, criada para acompanhar a saúde de múltiplos servidores em tempo real. Um agente leve e multiplataforma roda em cada máquina, coleta métricas do sistema e as envia para a API a cada poucos segundos. O dashboard atualiza ao vivo via SignalR — sem precisar recarregar a página.
