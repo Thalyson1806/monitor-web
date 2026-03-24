@@ -1,0 +1,44 @@
+# ===========================
+# .NET
+# ===========================
+bin/
+obj/
+*.user
+*.suo
+.vs/
+*.ncrunch*
+*.DotSettings.user
+launchSettings.json
+
+# Logs
+logs/
+*.log
+
+# EF migrations backup (keep only current)
+# Publish output
+publish/
+
+# Secrets / environment overrides (never commit these)
+appsettings.Production.json
+appsettings.*.local.json
+agent-state.json
+
+# ===========================
+# Node / Frontend
+# ===========================
+node_modules/
+frontend/dist/
+frontend/.env
+frontend/.env.local
+frontend/.env.*.local
+
+# ===========================
+# Claude Code
+# ===========================
+.claude/
+
+# ===========================
+# Docker volumes / OS
+# ===========================
+.DS_Store
+Thumbs.db

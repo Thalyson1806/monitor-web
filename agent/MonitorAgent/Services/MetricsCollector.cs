@@ -1,16 +1,28 @@
 using System;
-using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
 using System.Runtime.InteropServices;
-using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using MonitorAgent.Models;
 
 namespace MonitorAgent.Services;
+
+[StructLayout(LayoutKind.Sequential)]
+internal struct MEMORYSTATUSEX
+{
+    public uint dwLength;
+    public uint dwMemoryLoad;
+    public ulong ullTotalPhys;
+    public ulong ullAvailPhys;
+    public ulong ullTotalPageFile;
+    public ulong ullAvailPageFile;
+    public ulong ullTotalVirtual;
+    public ulong ullAvailVirtual;
+    public ulong ullAvailExtendedVirtual;
+}
 
 public class MetricsCollector
 {
@@ -22,6 +34,9 @@ public class MetricsCollector
     // For Linux CPU calculation
     private long _prevCpuIdle = 0;
     private long _prevCpuTotal = 0;
+
+    [DllImport("kernel32.dll")]
+    private static extern bool GlobalMemoryStatusEx(ref MEMORYSTATUSEX lpBuffer);
 
     public MetricsCollector(ILogger<MetricsCollector> logger)
     {
@@ -51,6 +66,30 @@ public class MetricsCollector
     {
         if (RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
             return await GetLinuxCpuUsageAsync();
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+            return await GetWindowsCpuUsageAsync();
+        return await GetCrossPlatformCpuUsageAsync();
+    }
+
+    private static async Task<double> GetWindowsCpuUsageAsync()
+    {
+        try
+        {
+            var psi = new ProcessStartInfo("wmic", "cpu get loadpercentage /value")
+            {
+                RedirectStandardOutput = true,
+                UseShellExecute = false,
+                CreateNoWindow = true
+            };
+            using var proc = Process.Start(psi);
+            if (proc == null) return await GetCrossPlatformCpuUsageAsync();
+            var output = await proc.StandardOutput.ReadToEndAsync();
+            await proc.WaitForExitAsync();
+            var line = output.Split('\n').FirstOrDefault(l => l.StartsWith("LoadPercentage="));
+            if (line != null && double.TryParse(line.Split('=')[1].Trim(), out var pct))
+                return pct;
+        }
+        catch { }
         return await GetCrossPlatformCpuUsageAsync();
     }
 
@@ -135,6 +174,21 @@ public class MetricsCollector
                 double totalBytes = memTotal * 1024.0;
                 double usedBytes = (memTotal - memAvailable) * 1024.0;
                 return (usedBytes, totalBytes);
+            }
+            catch { }
+        }
+
+        if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+        {
+            try
+            {
+                var mem = new MEMORYSTATUSEX { dwLength = (uint)Marshal.SizeOf<MEMORYSTATUSEX>() };
+                if (GlobalMemoryStatusEx(ref mem))
+                {
+                    double total = mem.ullTotalPhys;
+                    double used = mem.ullTotalPhys - mem.ullAvailPhys;
+                    return (used, total);
+                }
             }
             catch { }
         }

@@ -1,4 +1,4 @@
-export type ServerStatus = 'Unknown' | 'Online' | 'Offline'
+export type ServerStatus = 'Unknown' | 'Online' | 'Offline' | 0 | 1 | 2
 export type AlertType = 'CpuHigh' | 'RamHigh' | 'DiskHigh' | 'ServerOffline'
 export type AlertStatus = 'Active' | 'Resolved'
 

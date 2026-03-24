@@ -4,7 +4,7 @@ import { ServerDto, MetricDto, AlertDto } from '../types'
 import { serversApi, metricsApi, alertsApi } from '../services/api'
 import { signalRService } from '../services/signalr'
 import ServerStatusBadge from '../components/ServerStatusBadge'
-import GaugeBar from '../components/GaugeBar'
+import RadialGauge from '../components/RadialGauge'
 import { AlertTypeBadge, AlertStatusBadge } from '../components/AlertBadge'
 import {
   AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
@@ -103,7 +103,7 @@ export default function ServerDetailPage() {
       <div className="flex items-center gap-4">
         <button
           onClick={() => navigate(-1)}
-          className="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-dark-700 transition-colors"
+          className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-dark-700 transition-colors"
         >
           <ArrowLeft className="w-5 h-5" />
         </button>
@@ -118,7 +118,7 @@ export default function ServerDetailPage() {
                   if (e.key === 'Escape') setEditing(false)
                 }}
                 autoFocus
-                className="bg-dark-700 border border-accent-blue text-white rounded-lg px-3 py-1 text-xl font-bold focus:outline-none"
+                className="bg-slate-50 dark:bg-dark-700 border border-accent-blue text-slate-900 dark:text-white rounded-lg px-3 py-1 text-xl font-bold focus:outline-none"
               />
               <button
                 onClick={saveNickname}
@@ -135,16 +135,16 @@ export default function ServerDetailPage() {
             </div>
           ) : (
             <div className="flex items-center gap-2">
-              <h1 className="text-2xl font-bold text-white">{server.nickname}</h1>
+              <h1 className="text-2xl font-bold text-slate-900 dark:text-white">{server.nickname}</h1>
               <button
                 onClick={() => setEditing(true)}
-                className="p-1.5 rounded-lg text-slate-500 hover:text-white hover:bg-dark-700 transition-colors"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-dark-700 transition-colors"
               >
                 <Pencil className="w-4 h-4" />
               </button>
             </div>
           )}
-          <p className="text-slate-400 mt-1">{server.hostname}</p>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">{server.hostname}</p>
         </div>
         <ServerStatusBadge status={server.status} />
       </div>
@@ -161,24 +161,24 @@ export default function ServerDetailPage() {
             value: formatDistanceToNow(new Date(server.lastSeen), { addSuffix: true })
           },
         ].map(({ icon: Icon, label, value }) => (
-          <div key={label} className="bg-dark-800 border border-dark-600 rounded-xl p-4">
+          <div key={label} className="bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-600 rounded-xl p-4">
             <div className="flex items-center gap-2 mb-2">
               <Icon className="w-4 h-4 text-slate-400" />
-              <span className="text-xs text-slate-400">{label}</span>
+              <span className="text-xs text-slate-500 dark:text-slate-400">{label}</span>
             </div>
-            <p className="text-sm font-medium text-white">{value}</p>
+            <p className="text-sm font-medium text-slate-900 dark:text-white">{value}</p>
           </div>
         ))}
       </div>
 
       {/* Current Metrics */}
       {latest && (
-        <div className="bg-dark-800 border border-dark-600 rounded-xl p-5">
-          <h2 className="text-sm font-semibold text-slate-300 mb-4">Current Metrics</h2>
+        <div className="bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-600 rounded-xl p-5">
+          <h2 className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-4">Current Metrics</h2>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <GaugeBar label="CPU Usage" value={latest.cpuUsage} />
-            <GaugeBar label="RAM Usage" value={ramPct} />
-            <GaugeBar label="Disk Usage" value={diskPct} />
+            <div className="flex justify-around"><RadialGauge value={latest.cpuUsage} label="CPU" size={100} />
+            <RadialGauge value={ramPct} label="MEM" size={100} />
+            <RadialGauge value={diskPct} label="DISK" size={100} /></div>
           </div>
         </div>
       )}
@@ -186,8 +186,8 @@ export default function ServerDetailPage() {
       {/* Charts */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {metricCharts.map(({ key, label, color, unit }) => (
-          <div key={key} className="bg-dark-800 border border-dark-600 rounded-xl p-5">
-            <h3 className="text-sm font-semibold text-slate-300 mb-4">{label}</h3>
+          <div key={key} className="bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-600 rounded-xl p-5">
+            <h3 className="text-sm font-semibold text-slate-600 dark:text-slate-300 mb-4">{label}</h3>
             <ResponsiveContainer width="100%" height={200}>
               <AreaChart data={chartData}>
                 <defs>
@@ -196,15 +196,15 @@ export default function ServerDetailPage() {
                     <stop offset="95%" stopColor={color} stopOpacity={0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1c2642" />
+                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" className="dark:[stroke:#1c2642]" />
                 <XAxis
                   dataKey="time"
-                  tick={{ fill: '#64748b', fontSize: 10 }}
+                  tick={{ fill: '#94a3b8', fontSize: 10 }}
                   tickLine={false}
                   interval="preserveStartEnd"
                 />
                 <YAxis
-                  tick={{ fill: '#64748b', fontSize: 10 }}
+                  tick={{ fill: '#94a3b8', fontSize: 10 }}
                   tickLine={false}
                   axisLine={false}
                   unit={unit}
@@ -232,29 +232,29 @@ export default function ServerDetailPage() {
 
       {/* Alerts */}
       <div>
-        <h2 className="text-lg font-semibold text-white mb-4">Server Alerts</h2>
-        <div className="bg-dark-800 border border-dark-600 rounded-xl overflow-hidden">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-4">Server Alerts</h2>
+        <div className="bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-600 rounded-xl overflow-hidden">
           {alerts.length === 0 ? (
-            <div className="text-center py-8 text-slate-500 text-sm">No alerts for this server</div>
+            <div className="text-center py-8 text-slate-400 dark:text-slate-500 text-sm">No alerts for this server</div>
           ) : (
             <table className="w-full">
               <thead>
-                <tr className="border-b border-dark-600">
-                  <th className="text-left text-xs font-medium text-slate-400 px-4 py-3">Type</th>
-                  <th className="text-left text-xs font-medium text-slate-400 px-4 py-3">Message</th>
-                  <th className="text-left text-xs font-medium text-slate-400 px-4 py-3">Value</th>
-                  <th className="text-left text-xs font-medium text-slate-400 px-4 py-3">Status</th>
-                  <th className="text-left text-xs font-medium text-slate-400 px-4 py-3">Time</th>
+                <tr className="border-b border-slate-200 dark:border-dark-600">
+                  <th className="text-left text-xs font-medium text-slate-500 dark:text-slate-400 px-4 py-3">Type</th>
+                  <th className="text-left text-xs font-medium text-slate-500 dark:text-slate-400 px-4 py-3">Message</th>
+                  <th className="text-left text-xs font-medium text-slate-500 dark:text-slate-400 px-4 py-3">Value</th>
+                  <th className="text-left text-xs font-medium text-slate-500 dark:text-slate-400 px-4 py-3">Status</th>
+                  <th className="text-left text-xs font-medium text-slate-500 dark:text-slate-400 px-4 py-3">Time</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-dark-600">
+              <tbody className="divide-y divide-slate-100 dark:divide-dark-600">
                 {alerts.map(alert => (
-                  <tr key={alert.id} className="hover:bg-dark-700 transition-colors">
+                  <tr key={alert.id} className="hover:bg-slate-50 dark:hover:bg-dark-700 transition-colors">
                     <td className="px-4 py-3"><AlertTypeBadge type={alert.type} /></td>
-                    <td className="px-4 py-3 text-sm text-slate-300">{alert.message}</td>
-                    <td className="px-4 py-3 text-sm text-slate-400">{alert.value.toFixed(1)}%</td>
+                    <td className="px-4 py-3 text-sm text-slate-600 dark:text-slate-300">{alert.message}</td>
+                    <td className="px-4 py-3 text-sm text-slate-500 dark:text-slate-400">{alert.value.toFixed(1)}%</td>
                     <td className="px-4 py-3"><AlertStatusBadge status={alert.status} /></td>
-                    <td className="px-4 py-3 text-xs text-slate-500">
+                    <td className="px-4 py-3 text-xs text-slate-400 dark:text-slate-500">
                       {formatDistanceToNow(new Date(alert.createdAt), { addSuffix: true })}
                     </td>
                   </tr>

@@ -9,7 +9,8 @@ const typeConfig: Record<AlertType, { icon: any, label: string, color: string, b
 }
 
 export function AlertTypeBadge({ type }: { type: AlertType }) {
-  const { icon: Icon, label, color, bg } = typeConfig[type]
+  const config = typeConfig[type] ?? { icon: WifiOff, label: String(type), color: 'text-slate-400', bg: 'bg-slate-500/10' }
+  const { icon: Icon, label, color, bg } = config
   return (
     <span className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ${bg} ${color}`}>
       <Icon className="w-3 h-3" />

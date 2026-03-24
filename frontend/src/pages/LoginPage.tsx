@@ -27,18 +27,18 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-dark-900 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-slate-100 dark:bg-dark-900 flex items-center justify-center p-4">
       <div className="w-full max-w-md">
         <div className="text-center mb-8">
           <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-accent-blue/20 border border-accent-blue/30 mb-4">
             <Activity className="w-8 h-8 text-accent-blue" />
           </div>
-          <h1 className="text-2xl font-bold text-white">MonitorWeb</h1>
-          <p className="text-slate-400 mt-1">Infrastructure Monitoring Dashboard</p>
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">MonitorWeb</h1>
+          <p className="text-slate-500 dark:text-slate-400 mt-1">Infrastructure Monitoring Dashboard</p>
         </div>
 
-        <div className="bg-dark-800 border border-dark-600 rounded-2xl p-8">
-          <h2 className="text-lg font-semibold text-white mb-6">Sign In</h2>
+        <div className="bg-white dark:bg-dark-800 border border-slate-200 dark:border-dark-600 rounded-2xl p-8">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white mb-6">Sign In</h2>
 
           {error && (
             <div className="bg-red-500/10 border border-red-500/30 text-red-400 rounded-lg px-4 py-3 mb-4 text-sm">
@@ -48,32 +48,32 @@ export default function LoginPage() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Username</label>
+              <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1.5">Username</label>
               <input
                 type="text"
                 value={username}
                 onChange={e => setUsername(e.target.value)}
                 required
-                className="w-full bg-dark-700 border border-dark-500 text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue/50 placeholder-slate-500"
+                className="w-full bg-slate-50 dark:bg-dark-700 border border-slate-300 dark:border-dark-500 text-slate-900 dark:text-white rounded-lg px-4 py-2.5 text-sm focus:outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue/50 placeholder-slate-400 dark:placeholder-slate-500"
                 placeholder="Enter your username"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-300 mb-1.5">Password</label>
+              <label className="block text-sm font-medium text-slate-600 dark:text-slate-300 mb-1.5">Password</label>
               <div className="relative">
                 <input
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={e => setPassword(e.target.value)}
                   required
-                  className="w-full bg-dark-700 border border-dark-500 text-white rounded-lg px-4 py-2.5 text-sm pr-10 focus:outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue/50 placeholder-slate-500"
+                  className="w-full bg-slate-50 dark:bg-dark-700 border border-slate-300 dark:border-dark-500 text-slate-900 dark:text-white rounded-lg px-4 py-2.5 text-sm pr-10 focus:outline-none focus:border-accent-blue focus:ring-1 focus:ring-accent-blue/50 placeholder-slate-400 dark:placeholder-slate-500"
                   placeholder="Enter your password"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-900 dark:hover:text-white"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
